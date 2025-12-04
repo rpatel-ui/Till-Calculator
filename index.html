@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Mobile-first, app-like -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#662D91" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>💵 Till Calculator</title>
+
+  <style>
+    :root{
+      --primary:#662D91; --primary-dark:#4b2170; --accent:#ffc107;
+      --bg:#f9f9fb; --text:#1f2937; --card:#ffffff;
+      --pad: clamp(12px, 3.5vw, 20px);
+    }
+    html,body{
+      height:100%; background:var(--bg); color:var(--text); -webkit-text-size-adjust:100%;
+      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    }
+    body{
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      margin:0;
+    }
+
+    header{
+      position:sticky; top:0; z-index:2;
+      background:var(--primary); color:#fff; padding:14px var(--pad);
+      font-size:clamp(20px, 5.2vw, 28px); font-weight:800;
+      text-align:center; letter-spacing:.2px;
+      box-shadow:0 2px 8px rgba(0,0,0,.15);
+    }
+
+    main{
+      max-width: 900px;
+      margin:0 auto;
+      padding: var(--pad);
+    }
+
+    .content{
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    h2{
+      color:var(--primary); margin: 22px 0 10px;
+      font-size: clamp(18px, 5.0vw, 26px);
+      border-left: 6px solid var(--accent); padding-left: 10px;
+      letter-spacing:.2px;
+    }
+    h3{
+      color:#667085; margin: 12px 0 6px;
+      font-size: clamp(15px, 4.2vw, 18px); font-weight:600;
+    }
+    label{
+      display:block; margin-top:12px; font-weight:700;
+      font-size: clamp(15px, 4.4vw, 18px);
+    }
+    input{
+      width:100%; padding:13px; font-size:17px;
+      border:1px solid #d1d5db; border-radius:12px; margin-top:6px; background:#fff;
+      transition:border .2s, box-shadow .2s;
+      box-sizing:border-box;
+    }
+    input:focus{
+      border-color:var(--primary); outline:none;
+      box-shadow:0 0 0 3px rgba(102,45,145,.15);
+    }
+    .note{
+      font-size: clamp(13px, 3.8vw, 15px);
+      color:#667085; margin:6px 0 10px;
+    }
+
+    .calc-btn{
+      margin-top:22px; width:100%;
+      background:var(--accent); color:#1f2937; border:0; border-radius:14px;
+      cursor:pointer; touch-action:manipulation;
+      padding:16px; min-height:60px;
+      font-size: clamp(17px, 4.8vw, 19px); font-weight:900; letter-spacing:.25px;
+      transition: filter .2s ease, background .2s ease;
+      text-align:center;
+    }
+    .calc-btn.pressed {
+      background: var(--primary-dark) !important;
+      color: #fff !important;
+    }
+
+    .calc-btn:hover{ filter:brightness(.98); }
+    .calc-btn:disabled{ opacity:.75; cursor:default; }
+
+    #results{
+      margin-top:22px; background:var(--card); padding:18px; border-radius:14px;
+      box-shadow:0 2px 10px rgba(0,0,0,.06); font-size: clamp(15px, 4.0vw, 17px);
+    }
+    .highlight{font-weight:900; margin-top:12px; letter-spacing:.2px;}
+    .calc-step{color:#334155; margin-left:6px;}
+
+    footer{
+      max-width:900px; margin: 22px auto; padding: 0 var(--pad);
+      display:flex; justify-content:space-between; gap:12px;
+      font-size:12px; color:#667085;
+    }
+
+    @media (min-width: 768px){
+      main{padding: 28px;}
+      #results{padding: 22px;}
+    }
+  </style>
+</head>
+<body>
+  <header>💵 Till Calculator 🪙</header>
+
+  <main>
+    <div class="content">
+      <h2>Today's Cash Entry</h2>
+      <p class="note">Total cash received from customers. Should be rounded to whole dollars.</p>
+      <label>Enter today's cash ($): 
+        <input type="number" id="todays" inputmode="numeric" placeholder="Whole dollars only">
+      </label>
+      
+      <h2>Coins</h2>
+
+      <label for="cupWeight"><h3>Shot Cup + Lid Weight (grams):</h3></label>
+      <input type="number" id="cupWeight" step="0.01" value="5.5" tabindex="99">
+      <p class="note">⚠️ Leave this as 5.5 (do not change).</p>
+      <p class="note">⚠️ Use shot cups with lids for each coin type and directly weigh it.</p>
+      <p class="note">⚠️ Round weight to nearest gram (e.g., if scale shows 145.7g → enter 146).</p>
+
+      <label>Nickels (5¢) weight in g:</label>
+      <input type="number" id="nickels" inputmode="numeric" placeholder="Enter grams">
+
+      <label>Dimes (10¢) weight in g:</label>
+      <input type="number" id="dimes" inputmode="numeric" placeholder="Enter grams">
+
+      <label>Quarters (25¢) weight in g:</label>
+      <input type="number" id="quarters" inputmode="numeric" placeholder="Enter grams">
+
+      <label>Loonies ($1) weight in g:</label>
+      <input type="number" id="loonies" inputmode="numeric" placeholder="Enter grams">
+
+      <label>Toonies ($2) weight in g:</label>
+      <input type="number" id="toonies" inputmode="numeric" placeholder="Enter grams">
+
+      <label>Total value of coins in wrappers (if any):</label>
+      <input type="number" id="wrapped" inputmode="numeric" placeholder="Enter $ value">
+
+      <h2>Bills</h2>
+      <label>$5 bills:</label>
+      <input type="number" id="n5" inputmode="numeric" placeholder="Enter count">
+
+      <label>$10 bills:</label>
+      <input type="number" id="n10" inputmode="numeric" placeholder="Enter count">
+
+      <label>$20 bills:</label>
+      <input type="number" id="n20" inputmode="numeric" placeholder="Enter count">
+
+      <label>$50 bills:</label>
+      <input type="number" id="n50" inputmode="numeric" placeholder="Enter count">
+
+      <label>$100 bills:</label>
+      <input type="number" id="n100" inputmode="numeric" placeholder="Enter count">
+
+      <button class="calc-btn" id="calcBtn" onclick="calculate()">Blend It!</button>
+
+      <div id="results"></div>
+    </div>
+  </main>
+
+  <footer>
+    <span>© 2025 Ruchit Patel</span>
+    <span>Version: 4.1.9</span>
+  </footer>
+
+  <script>
+    function calculate() {
+      document.getElementById('calcBtn').classList.add('pressed');
+
+      let n5 = +document.getElementById('n5').value || 0;
+      let n10 = +document.getElementById('n10').value || 0;
+      let n20 = +document.getElementById('n20').value || 0;
+      let n50 = +document.getElementById('n50').value || 0;
+      let n100 = +document.getElementById('n100').value || 0;
+
+      let cashNotes = n5*5 + n10*10 + n20*20 + n50*50 + n100*100;
+
+      // coin weights
+      let wNickel = +document.getElementById('nickels').value || 0;
+      let wDime = +document.getElementById('dimes').value || 0;
+      let wQuarter = +document.getElementById('quarters').value || 0;
+      let wLoonie = +document.getElementById('loonies').value || 0;
+      let wToonie = +document.getElementById('toonies').value || 0;
+
+      let wrapped = +document.getElementById('wrapped').value || 0;
+      let todaysCash = +document.getElementById('todays').value || 0;
+
+      // coin weights per coin (grams)
+      const gNickel = 3.95, gDime = 1.75, gQuarter = 4.4, gLoonie = 6.30, gToonie = 6.92;
+
+      // Rounding tolerance: offsets real-world rounding loss from scale and flooring
+      const tolerance = 0.4;
+
+      // cup + lid weight
+      let cupWeight = +document.getElementById('cupWeight').value || 0;
+
+      // raw counts (rounded down to lower possible coin)
+      let nNickel = Math.floor(Math.max(0, (wNickel - cupWeight)) / gNickel);
+      let nDime   = Math.floor(Math.max(0, (wDime   - cupWeight)) / gDime);
+      let nQuarter= Math.floor((Math.max(0, (wQuarter - cupWeight)) + tolerance) / gQuarter);
+      let nLoonie = Math.floor((Math.max(0, (wLoonie  - cupWeight)) + tolerance) / gLoonie);
+      let nToonie = Math.floor((Math.max(0, (wToonie  - cupWeight)) + tolerance) / gToonie);
+
+      let valNickel  = nNickel * 0.05;
+      let valDime    = nDime * 0.10;
+      let valQuarter = nQuarter * 0.25;
+      let valLoonie  = nLoonie * 1;
+      let valToonie  = nToonie * 2;
+
+      let coinTotal = valNickel + valDime + valQuarter + valLoonie + valToonie;
+      let tillTotal = cashNotes + coinTotal + wrapped;
+
+      // === SMART ROUNDING TO KEEP TILL CLOSEST TO $200 ===
+      let roundedDown = Math.floor(todaysCash / 5) * 5;
+      let roundedUp   = Math.ceil(todaysCash / 5) * 5;
+
+      let remainingIfDown = tillTotal - roundedDown;
+      let remainingIfUp   = tillTotal - roundedUp;
+
+      let envelopeCash, remainingCash;
+
+      if (Math.abs(remainingIfDown - 200) <= Math.abs(remainingIfUp - 200)) {
+        envelopeCash = roundedDown;
+        remainingCash = remainingIfDown;
+      } else {
+        envelopeCash = roundedUp;
+        remainingCash = remainingIfUp;
+      }
+
+      // Smart guide for note withdrawal
+      let guide = suggestWithdrawal(envelopeCash, {n5,n10,n20,n50,n100});
+
+      document.getElementById('results').innerHTML = `
+        <h2>Coins</h2>
+        <div class="calc-step">Nickels: ${nNickel} → $${valNickel.toFixed(2)}</div>
+        <div class="calc-step">Dimes: ${nDime} → $${valDime.toFixed(2)}</div>
+        <div class="calc-step">Quarters: ${nQuarter} → $${valQuarter.toFixed(2)}</div>
+        <div class="calc-step">Loonies: ${nLoonie} → $${valLoonie.toFixed(2)}</div>
+        <div class="calc-step">Toonies: ${nToonie} → $${valToonie.toFixed(2)}</div>
+
+        <h2>Notes</h2>
+        <div class="calc-step">$5: ${n5} → $${(n5*5).toFixed(2)}</div>
+        <div class="calc-step">$10: ${n10} → $${(n10*10).toFixed(2)}</div>
+        <div class="calc-step">$20: ${n20} → $${(n20*20).toFixed(2)}</div>
+        <div class="calc-step">$50: ${n50} → $${(n50*50).toFixed(2)}</div>
+        <div class="calc-step">$100: ${n100} → $${(n100*100).toFixed(2)}</div>
+
+        <h2>Totals</h2>
+        Coins: $${coinTotal.toFixed(2)}<br>
+        Wrapped Coins: $${wrapped.toFixed(2)}<br>
+        Cash (Notes): $${cashNotes.toFixed(2)}<br>
+        <b>Total: $${tillTotal.toFixed(2)}</b>
+
+        <h2>Envelope & Remaining</h2>
+        <div class="highlight">Cash to leave in envelope: $${envelopeCash}</div>
+        <div class="highlight">Remaining in till: $${remainingCash.toFixed(2)}</div>
+
+        <h2>Cash Withdrawal Guide (For Envelope)</h2>
+        ${guide}
+      `;
+    }
+
+    function suggestWithdrawal(amount, notes) {
+      let guide = "";
+      let amtLeft = amount;
+      let breakdown = {100:0, 50:0, 20:0, 10:0, 5:0};
+
+      const available = Object.assign({}, notes);
+
+      [100,50,20,10,5].forEach(v=>{
+        while (amtLeft >= v && (available["n"+v] || 0) > 0) {
+          amtLeft -= v;
+          available["n"+v]--;
+          breakdown[v]++;
+        }
+      });
+
+      for (let v of [100,50,20,10,5]) {
+        if (breakdown[v] > 0) {
+          guide += `${breakdown[v]} × $${v} <br>`;
+        }
+      }
+
+      if (amtLeft > 0) {
+        guide += `<span style="color:red; font-weight:bold;">
+        ⚠️ Could not match exactly with available notes.
+        </span>`;
+      }
+
+      return guide || `<span style="color:red; font-weight:bold;">
+      ⚠️ Please enter today's cash above to get a withdrawal guide.
+      </span>`;
+    }
+
+    // Autofocus + auto shift cursor to next box
+    window.onload = function() {
+      const focusOrder = [
+        'todays',
+        'nickels','dimes','quarters','loonies','toonies','wrapped',
+        'n5','n10','n20','n50','n100'
+      ];
+      const inputs = focusOrder.map(id => document.getElementById(id)).filter(Boolean);
+
+      const first = document.getElementById('todays');
+      if (first) {
+        setTimeout(() => {
+          first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          first.focus();
+          try { first.select(); } catch(e){}
+        }, 50);
+      }
+
+      inputs.forEach((input, index) => {
+        input.addEventListener('input', () => {
+          clearTimeout(input._delayTimer);
+          input._delayTimer = setTimeout(() => {
+            const next = inputs[index + 1];
+            if (next) next.focus();
+          }, 2500);
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const active = document.activeElement;
+          const idx = inputs.indexOf(active);
+          if (idx !== -1) {
+            e.preventDefault();
+            const next = inputs[idx + 1];
+            if (next) next.focus();
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
